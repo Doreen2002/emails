@@ -1,0 +1,57 @@
+<div style="background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.05); padding: 2rem;">
+    <h3 style="margin-bottom: 1.5rem;">📦 Inventory Report for Warehouse: <strong>{{ warehouse }}</strong></h3>
+
+ <!--   <form method="GET" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+        <label for="warehouse" style="font-weight: bold;">Warehouse:</label>
+        <input type="text" name="warehouse" id="warehouse" value="{{ warehouse }}"
+               style="padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; width: 250px;">
+        <button type="submit"
+                style="background-color: #007bff; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">
+            🔍 Filter
+        </button>
+    </form> -->
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead style="background-color: #e3f2fd;">
+                <tr>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Item Code</th>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Supplier</th>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">True Inventory</th>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Ideal Inventory</th>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Minimum Quantity Needed</th>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Shortage/Excess</th>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Items to Buy</th>
+                    <th style="padding: 0.75rem; border: 1px solid #dee2e6;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in inventory_data %}
+                <tr style="background-color: {% if loop.index0 % 2 == 0 %}#f1f1f1{% else %}white{% endif %};">
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">{{ row["Item Code"] }}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">{{ row["Supplier"] }}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">{{ row["True Inventory"] }}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">{{ row["Ideal Inventory"] }}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">{{ row["Minimum Quantity Needed"] }}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">{{ row["Shortage/Excess"] }}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">{{ row["Items to Buy"] }}</td>
+                    <td style="padding: 0.75rem; border: 1px solid #dee2e6;">
+                        <button type="button"
+                                onclick="redirectToPurchaseOrder('{{ row['Item Code'] }}', '{{ row['Supplier'] }}', '{{ warehouse }}', '{{ row['Items to Buy'] or 1 }}')"
+                                style="background-color: #28a745; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer;">
+                            ➕ Create PO
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function redirectToPurchaseOrder(itemCode, supplier, warehouse, qty) {
+    const url = `/app/purchase-order/new?item_code=${encodeURIComponent(itemCode)}&supplier=${encodeURIComponent(supplier)}&warehouse=${encodeURIComponent(warehouse)}&qty=${qty}`;
+    window.location.href = url;
+}
+</script>

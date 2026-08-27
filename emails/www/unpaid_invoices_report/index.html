@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unpaid Invoices Report</title>
+</head>
+<body>
+    <h1>Unpaid Invoices Report</h1>
+    <button id="triggerReport">Send Unpaid Invoices</button>
+    <p id="message"></p>
+
+    <script>
+        frappe.ready(function() {
+            $("#triggerReport").click(function() {
+                $("#message").text("Generating report...");
+                frappe.call({
+                    method: "emails.api.send_unpaid_invoices_report",
+                    callback: function(response) {
+                        if (response.message) {
+                            $("#message").text(response.message);
+                        } else {
+                            $("#message").text("An error occurred.");
+                        }
+                    }
+                });
+            });
+        });
+        </script>
+        
+</body>
+</html>
