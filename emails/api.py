@@ -47,160 +47,10 @@ def send_invoice_notifications(docname):
                 continue
                 
             # Prepare the print format HTML
-            print_format_html = """
-    <div id="header-html" class="hidden-pdf">
-       <div id="variables" style="display:none;">
-          <span id="margin-top">1mm</span>
-          <span id="margin-left">1mm</span>
-          <span id="margin-right">1mm</span>
-          <span id="margin-bottom">1mm</span>
-       </div>
-    </div>
-    <div class="row">
-      {% if doc.company == 'Distingo Home Staging' %}
-        <div class="col-xs-6 img-with-text" style="padding-right: 20px;">
-            <img src="/files/DHS_ Horizontal Logo_Color (8.5x3).png" style="width: 50%;">
-            <p>
-                4470 Chemin des Cageux #404 <br>
-                Laval, QC H7W 2S7 <br>
-                Phone: 514-771-8578 <br>
-                Email: info@distingohomestaging.ca <br>
-                <br> <!-- Add some extra space here -->
-            </p>
-        </div>
-    {% else %}
-        <div class="col-xs-6 img-with-text">
-            <img src="/files/logo.jpg" style="width: 50%;">
-            <p>
-                6672 rue Metivier
-                Montreal, QC H4K 2L1 <br>
-                Phone: (514)745-6430 <br>
-                Email: info@eco2.ca <br>
-            </p>
-        </div>
-    {% endif %}
 
-       <div class="col-xs-6">
-          <p align="right" style="font-size:25px;"> {{ _("Sales Invoice") }} </p>
-          <table align="right" style="border: 1px solid black">
-             <tr>
-                <td class="textcolor">{{ _("Invoice") }}#</td>
-                <td align="right">{{doc.name}}</td>
-             </tr>
-             <tr>
-                <td class="textcolor">{{ _("Date") }} </td>
-                <td align="right">{{ doc.get_formatted("posting_date") }}</td>
-             </tr>
-          </table>
-       </div>
-    </div>
-
-    <table style="width:  100%;margin-top:30px">
-       <tr>
-          <td style="width: 20%;" class="textcolor"> {{ _("Customer") }} </td>
-          <td style="width: 30%;"> {{doc.customer}}</td>
-       </tr>
-       <tr>
-          <td style="width: 20%;" class="textcolor"> {{ _("Billing Address") }} </td>
-          {% if doc.customer_address %}
-          {%  set billing = frappe.get_doc("Address", doc.customer_address) %}
-          {% endif %}
-          <td style="width: 30%;">
-             {% if billing  %}
-             {{ billing.address_line1 or '' }}<br>{% if billing.address_line2 %} {{ billing.address_line2 or '' }}<br>{% endif %}{{ billing.city or '' }} {{ billing.state  or ''}} {{ billing.pincode or '' }} <br/>{{ billing.country  or ''}}
-             {% endif %}
-          </td>
-          {% if doc.shipping_address_name %}
-          {%  set shipping = frappe.get_doc("Address", doc.shipping_address_name) %}
-          {% else %}
-          {%  set shipping = billing %}
-          {% endif %}
-          <td style="width: 20%;" class="textcolor"> {{ _("Shipping Address") }}</td>
-          <td style="width: 30%;">
-             {% if shipping %}
-             {{ shipping.address_line1 or '' }}<br>{% if shipping.address_line2 %} {{ shipping.address_line2 or '' }}<br>{% endif %}{{ shipping.city or '' }} {{ shipping.state  or ''}} {{ shipping.pincode or '' }}<br/>{{ shipping.country or '' }}
-             {% endif %}
-          </td>
-       </tr>
-        <tr>
-              <td style="width: 20%;" class="textcolor"> {{ _("Customer's PO") }}</td>
-              <td style="width: 30%;"> {{ doc.po_no or ''}} </td>
-       </tr>
-    </table>
-    <br/>
-    <div>
-    <div>
-    <div>
-       <table class="table table-bordered">
-           {% if doc.company == 'Distingo Home Staging' %}
-            <tr>
-             <th  class="border" style="text-align:left;width: 20%;"> {{ _("SERVICE") }}</th>
-             <th  class="border" style="text-align:left;width: 28%;"> {{ _("DESCRIPTION") }}</th>
-             <th  class="border" style="text-align:right;width: 12%;"> {{_("QUANTITÉ ") }}</th>
-             <th  class="border" style="text-align:right;width: 15%;"> {{_("PRIX UNITAIRE") }}</th>
-             <th  class="border" style="text-align:right;width: 25%;"> {{ _("SOUS TOTAL") }}</th>
-          </tr>
-          {% endif %}
-          <tr>
-             <th  class="border" style="text-align:left;width: 20%;"> {{ _("Product") }}</th>
-             <th  class="border" style="text-align:left;width: 28%;"> {{ _("Description") }}</th>
-             <th  class="border" style="text-align:right;width: 12%;"> {{_("Quantity") }}</th>
-             <th  class="border" style="text-align:right;width: 15%;"> {{_("Unit Price") }}</th>
-             <th  class="border" style="text-align:right;width: 25%;"> {{ _("Sub Total") }}</th>
-          </tr>
-          {% for row in doc.items %}
-          <tr>
-             <td class="border" style="text-align:left;"> {{ _(row.item_code) }}</td>
-             <td class="border" style="text-align:left;">{{ _(row.description)}} </td>
-             <td class="border" style="text-align:right;"> {{ _(row.qty) }} {{ _(row.uom) }} </td>
-             <td class="border" style="text-align:right;"> {{ frappe.format_value( "%.2f"|format(row.rate), row.meta.get_field('rate'), row)}} </td>
-             <td class="border" style="text-align:right;"> {{ frappe.format_value( "%.2f"|format(row.amount), row.meta.get_field('amount'), row)}} </td>
-          </tr>
-          {% endfor %}
-       </table>
-    </div>
-    <br/>
-    <div style="width:100%; height: 120px">
-       <table align="right">
-          <tr>
-             <td class="textcolor">{{ _("Sub Total") }}</td>
-             <td class="border" align="right">{{ frappe.format_value( "%.2f"|format(doc.net_total), doc.meta.get_field('net_total')) }}</td>
-          </tr>
-          {% for tax in doc.taxes %}
-          <tr>
-             <td class="textcolor"> {{ _(tax.account_head.split('-')[0]) }}</td>
-             <td class="border" align="right">{{ frappe.format_value( "%.2f"|format(tax.tax_amount), tax.meta.get_field('tax_amount'))}} </td>
-          </tr>
-          {% endfor %}
-          <!--<tr>-->
-          <!--   <td class="textcolor">Taxes</td>-->
-          <!--   <td class="border" align="right"> {{ frappe.format_value( "%.2f"|format(doc.total_taxes_and_charges), doc.meta.get_field('total_taxes_and_charges'))}} </td>-->
-          <!--</tr>-->
-          <tr>
-             <td class="textcolor"style="font-size:large">{{ _("Total") }}</td>
-             <td class="border" align="right"style="font-size:large"> {{ frappe.format_value( "%.2f"|format(doc.grand_total), doc.meta.get_field('grand_total'))}}</td>
-          </tr>
-       </table>
-       </br>
-    </div>
-    <div class="text-center">
-       {{doc.terms or ''}}
-    </div>
-    <br/>
-    <div class="text-center">
-       {{ _(frappe.get_doc('Greeting Setting').sales_invoice_message or '')}}
-    </div>
-    <br/>
-    <br/>
-    <p class="text-center">
-       GST: 861257186 <br/>
-       PST: 1032821665
-    </p>
-    """
             context = {
                 'doc': sales_invoice
             }
-            print_format_html = frappe.render_template(print_format_html, context)
 
             # Prepare the Jinja HTML message
             jinja_html = """
@@ -250,7 +100,14 @@ def send_invoice_notifications(docname):
             })
 
             # Generate PDF of the Sales Invoice
-            pdf_content = get_pdf(print_format_html)
+            settings = frappe.get_single("Next Cloud Settings")
+            pdf_content = frappe.get_print(
+                doctype="Sales Invoice", 
+                name=docname 
+                as_pdf=True,                    
+                print_format=settings.get("print_format"),        
+                no_letterhead=0                
+            )
             file_name = f"Sales Invoice - {docname}.pdf"
             pdf_file = frappe.get_doc({
                 "doctype": "File",
