@@ -103,7 +103,7 @@ def send_invoice_notifications(docname):
             settings = frappe.get_single("Next Cloud Settings")
             pdf_content = frappe.get_print(
                 doctype="Sales Invoice", 
-                name=docname 
+                name=docname,
                 as_pdf=True,                    
                 print_format=settings.get("print_format"),        
                 no_letterhead=0                
