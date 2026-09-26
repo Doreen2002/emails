@@ -132,7 +132,7 @@ def send_invoice_notifications(docname):
                 "attachments": [attachment],
                 "reference_doctype": "Sales Invoice",
                 "reference_name": docname,
-                "bcc": ["oo@eco2.ca"],
+             
             }
 
             frappe.sendmail(**email_args)
