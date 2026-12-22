@@ -23,7 +23,7 @@ def strip_html(html):
     return s.get_data().strip()
 
 @frappe.whitelist()
-def export_order_to_excel(docname, doctype):
+def export_order_to_excel(docname, doctype, packing_items=None):
     if doctype not in ["Sales Order", "Purchase Order"]:
         frappe.throw("Unsupported Doctype")
 
@@ -94,6 +94,7 @@ def export_order_to_excel(docname, doctype):
 
     if not items:
         frappe.throw("No items found for this order.")
+    
 
     # Build metadata
     metadata = [
@@ -122,6 +123,9 @@ def export_order_to_excel(docname, doctype):
     # Prepare item rows
     item_rows = []
     for row in items:
+        if packing_items:
+            if row.get("item_code") not in packing_items:
+                continue
         item_code = row.get("item_code")
         quantity = row.get("qty") or 0
         description = strip_html(row.get("description"))
